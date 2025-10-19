@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mapa Mental - Campos Electromagnéticos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            animation: fadeInDown 1s ease;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 30px;
+            padding: 50px;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.4);
+            animation: fadeInUp 1s ease;
+        }
+
+        .mind-map {
+            position: relative;
+            min-height: 1000px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Líneas conectoras */
+        svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .connector {
+            stroke-width: 3;
+            fill: none;
+            opacity: 0.6;
+            animation: drawLine 2s ease forwards;
+        }
+
+        @keyframes drawLine {
+            from { stroke-dashoffset: 1000; }
+            to { stroke-dashoffset: 0; }
+        }
+
+        /* Nodo central */
+        .central-node {
+            position: absolute;
+            width: 320px;
+            height: 320px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(102, 126, 234, 0.5);
+            z-index: 10;
+            animation: pulse 3s ease infinite;
+            border: 5px solid rgba(255,255,255,0.3);
+        }
+
+        .central-node .icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+            animation: rotate 4s linear infinite;
+        }
+
+        .central-node h2 {
+            font-size: 1.4em;
+            font-weight: bold;
+            line-height: 1.3;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Ramas principales */
+        .branch {
+            position: absolute;
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            border-left: 6px solid;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 5;
+            animation: fadeIn 1s ease backwards;
+        }
+
+        .branch:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+            z-index: 15;
+        }
+
+        .branch-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .branch-icon {
+            font-size: 2em;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--color-light), var(--color-dark));
+            color: white;
+        }
+
+        .branch h3 {
+            font-size: 1.15em;
+            color: var(--color-dark);
+            flex: 1;
+        }
+
+        .branch-content {
+            display: grid;
+            gap: 10px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 8px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .info-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .info-item .bullet {
+            font-size: 1.2em;
+            color: var(--color-dark);
+            font-weight: bold;
+        }
+
+        .info-item .text {
+            font-size: 0.95em;
+            color: #333;
+            line-height: 1.5;
+        }
+
+        .highlight {
+            font-weight: 600;
+            color: var(--color-dark);
+        }
+
+        /* Posicionamiento de ramas */
+        .branch1 {
+            top: 80px;
+            left: 120px;
+            width: 340px;
+            --color-dark: #e74c3c;
+            --color-light: #ff6b6b;
+            animation-delay: 0.2s;
+        }
+
+        .branch2 {
+            top: 80px;
+            right: 120px;
+            width: 340px;
+            --color-dark: #3498db;
+            --color-light: #5dade2;
+            animation-delay: 0.4s;
+        }
+
+        .branch3 {
+            bottom: 80px;
+            left: 120px;
+            width: 340px;
+            --color-dark: #2ecc71;
+            --color-light: #58d68d;
+            animation-delay: 0.6s;
+        }
+
+        .branch4 {
+            bottom: 80px;
+            right: 120px;
+            width: 340px;
+            --color-dark: #f39c12;
+            --color-light: #f8b739;
+            animation-delay: 0.8s;
+        }
+
+        .branch5 {
+            top: 320px;
+            left: 50px;
+            width: 300px;
+            --color-dark: #9b59b6;
+            --color-light: #bb8fce;
+            animation-delay: 1s;
+        }
+
+        .branch6 {
+            top: 320px;
+            right: 50px;
+            width: 300px;
+            --color-dark: #1abc9c;
+            --color-light: #48c9b0;
+            animation-delay: 1.2s;
+        }
+
+        .branch7 {
+            top: 520px;
+            left: 50px;
+            width: 300px;
+            --color-dark: #e67e22;
+            --color-light: #f39c12;
+            animation-delay: 1.4s;
+        }
+
+        .branch8 {
+            top: 520px;
+            right: 50px;
+            width: 300px;
+            --color-dark: #16a085;
+            --color-light: #1abc9c;
+            animation-delay: 1.6s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .legend {
+            margin-top: 40px;
+            padding: 25px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .legend-icon {
+            font-size: 2em;
+        }
+
+        .legend-text {
+            flex: 1;
+        }
+
+        .legend-title {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 3px;
+        }
+
+        .legend-desc {
+            font-size: 0.85em;
+            color: #7f8c8d;
+        }
+
+        @media (max-width: 1400px) {
+            .mind-map {
+                min-height: 1800px;
+                flex-direction: column;
+            }
+            
+            .branch {
+                position: relative !important;
+                left: 0 !important;
+                right: 0 !important;
+                top: 0 !important;
+                bottom: 0 !important;
+                margin: 20px auto;
+                max-width: 500px;
+            }
+            
+            .central-node {
+                position: relative !important;
+                margin-bottom: 40px;
+            }
+
+            svg {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>⚡ Campos Electromagnéticos de Baja Frecuencia</h1>
+        <p>Análisis Integral de Mediciones y Simulaciones en Sistemas Eléctricos de Potencia</p>
+    </div>
+
+    <div class="container">
+        <div class="mind-map">
+            <svg>
+                <path class="connector" stroke="#e74c3c" stroke-dasharray="1000" d="M 800 500 L 300 200"/>
+                <path class="connector" stroke="#3498db" stroke-dasharray="1000" d="M 800 500 L 1300 200"/>
+                <path class="connector" stroke="#2ecc71" stroke-dasharray="1000" d="M 800 500 L 300 800"/>
+                <path class="connector" stroke="#f39c12" stroke-dasharray="1000" d="M 800 500 L 1300 800"/>
+                <path class="connector" stroke="#9b59b6" stroke-dasharray="1000" d="M 800 500 L 200 450"/>
+                <path class="connector" stroke="#1abc9c" stroke-dasharray="1000" d="M 800 500 L 1400 450"/>
+                <path class="connector" stroke="#e67e22" stroke-dasharray="1000" d="M 800 500 L 200 650"/>
+                <path class="connector" stroke="#16a085" stroke-dasharray="1000" d="M 800 500 L 1400 650"/>
+            </svg>
+
+            <div class="central-node">
+                <div class="icon">⚡</div>
+                <h2>ESTUDIO DE CAMPOS ELECTROMAGNÉTICOS EN LÍNEAS Y SUBESTACIONES</h2>
+            </div>
+
+            <div class="branch branch1">
+                <div class="branch-header">
+                    <div class="branch-icon">📊</div>
+                    <h3>Análisis de Gráficas</h3>
+                </div>
+                <div class="branch-content">
+                    <div class="info-item">
+                        <span class="bullet">▸</span>
+                        <span class="text"><span class="highlight">Campo Eléctrico:</span> Perfiles transversales muestran distribución simétrica bajo conductores</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="bullet">▸</span>
+                        <span class="text"><span class="highlight">Campo Magnético:</span> Máximos valores en 41.7 mG (línea Juanchito-Candelaria)</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="bullet">▸</span>
+                        <span class="text"><span class="highlight">Validación:</span> Correlación exitosa entre mediciones y simulaciones (Quick Field, B-FAST)</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="bullet">▸</span>
+                        <span class="text"><span class="highlight">Perfiles longitudinales:</span> Variación mínima de campos a lo largo del trayecto</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="branch branch2">
+                <div class="branch-header">
+                    <div class="branch-icon">🔬</div>
+                    <h3>Importancia del Estudio</h3>
+                </div>
+                <div class="branch-content">
+                    <div class="info-item">
+                        <span class="bullet">▸</span>
+                        <span class="text"><span class="highlight">Salud Pública:</span> Evaluar exposición poblacional a CEM y prevenir riesgos potenciales</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="bullet">▸</span>
+                        <span class="text"><span class="highlight">Cumplimiento Normativo:</span> Verificar límites según ICNIRP, IRPA y estándares locales</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="bullet">▸</span>
+                        <span class="text"><span class="highlight">Diseño Óptimo:</span> Base para ubicación de instalaciones eléctricas cerca de zonas pobladas</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="bullet">▸</span>
+                        <span class="text"><span class="highlight">Transparencia:</span> Información confiable para comunidades y autoridades regulatorias</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="branch branch3">
+                <div class="branch-header">
+                    <div class="branch-icon">📍</div>
+                    <h3>Perfiles en Líneas</h3>
+                </div>
+                <div class="branch-content">
+                    <div class="info-item">
+                        <span class="bullet">▸</span>
+                        <span class="text"><span class="highlight">Metodología:</span> Altura 1m, espaciamiento 2m, perfil transversal 30m</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="bullet">▸</span>
+                        <span class="text"><span class="highlight">115 kV:</span> E=0.82 kV/m, B=13.5 mG (promedios máximos)</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="bullet">▸</span>
+                        <span class="text"><span class="highlight">220 kV:</span> E=2.50 kV/m, B=12.7 mG (Pance-Juanchito máx: 3.7 kV/m)</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="bullet">▸</span>
+                        <span class="text"><span class="highlight">Características:</span> Decaimiento exponencial al alejarse de conductores</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="branch branch4">
+                <div class="branch-header">
+                    <div class="branch-icon">🏭</div>
+                    <h3>Perfiles en Subestaciones</h3>
+                </div>
+                <div class="branch-content">
+                    <div class="info-item">
+                        <span class="bullet">▸</span>
+                        <span class="text"><span class="highlight">Configuración:</span> Perfiles Norte-Sur y Oriente-Occidente cada 1-2 metros</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="bullet">▸</span>
+                        <span class="text"><span class="highlight">115 kV:</span> E=3.68 kV/m, B=129.6 mG (promedios)</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="bullet">▸</span>
+                        <span class="text"><span class="highlight">220 kV:</span> E=6.62 kV/m, B=103.3 mG (Juanchito máx: 8.6 kV/m)</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="bullet">▸</span>
+                        <span class="text"><span class="highlight">Puntos críticos:</span> Barrajes energizados y conexiones entre elementos</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="branch branch5">
+                <div class="branch-header">
+                    <div class="branch-icon">⚡</div>
+                    <h3>Campo Eléctrico (E)</h3>
+                </div>
+                <div class="branch-content">
+                    <div class="info-item">
+                        <span class="bullet">▸</span>
+                        <span class="text"><span class="highlight">Origen:</span> Cargas eléctricas (en reposo o movimiento)</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="bullet">▸</span>
+                        <span class="text"><span class="highlight">Unidad:</span> kV/m (kilovoltios por metro)</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="bullet">▸</span>
+                        <span class="text"><span class="highlight">Medición:</span> Componente vertical con E-probe (placas paralelas flotantes)</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="bullet">▸</span>
+                        <span class="text"><span class="highlight">Protección:</span> Disminuye cerca de estructuras metálicas (efecto apantallamiento)</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="branch branch6">
+                <div class="branch-header">
+                    <div class="branch-icon">🧲</div>
+                    <h3>Campo Magnético (B)</h3>
+                </div>
+                <div class="branch-content">
+                    <div class="info-item">
+                        <span class="bullet">▸</span>
+                        <span class="text"><span class="highlight">Origen:</span> Movimiento de cargas (corriente eléctrica)</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="bullet">▸</span>
+                        <span class="text"><span class="highlight">Unidad:</span> mG (miliGauss) o μT (microteslas)</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="bullet">▸</span>
+                        <span class="text"><span class="highlight">Medición:</span> Resultante tri-axial con EMDEX II</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="bullet">▸</span>
+                        <span class="text"><span class="highlight">Característica:</span> Mayor en subestaciones por alta circulación de corriente</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="branch branch7">
+                <div class="branch-header">
+                    <div class="branch-icon">🔧</div>
+                    <h3>Instrumentación</h3>
+                </div>
+                <div class="branch-content">
+                    <div class="info-item">
+                        <span class="bullet">▸</span>
+                        <span class="text"><span class="highlight">EMDEX II:</span> Medidor tri-axial de campo magnético (Enertech)</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="bullet">▸</span>
+                        <span class="text"><span class="highlight">E-probe:</span> Sensor de potencial flotante para campo eléctrico</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="bullet">▸</span>
+                        <span class="text"><span class="highlight">Calibración:</span> Bobina Helmholtz 1m² (IEEE 644-1994, IEC 833-1987)</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="bullet">▸</span>
+                        <span class="text"><span class="highlight">Software:</span> Quick Field, B-FAST, simulación de carga</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="branch branch8">
+                <div class="branch-header">
+                    <div class="branch-icon">✅</div>
+                    <h3>Resultados y Normativas</h3>
+                </div>
+                <div class="branch-content">
+                    <div class="info-item">
+                        <span class="bullet">▸</span>
+                        <span class="text"><span class="highlight">Cumplimiento:</span> 100% de instalaciones bajo límites internacionales</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="bullet">▸</span>
+                        <span class="text"><span class="highlight">ICNIRP:</span> E≤4.2 kV/m, B≤833 mG (público)</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="bullet">▸</span>
+                        <span class="text"><span class="highlight">Máx. registrado:</span> E=8.6 kV/m (Juanchito 220kV), B=286.9 mG (Sta. Bárbara)</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="bullet">▸</span>
+                        <span class="text"><span class="highlight">Aporte:</span> Base para desarrollo de normativa nacional de medición</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <span class="legend-icon">🎯</span>
+                <div class="legend-text">
+                    <div class="legend-title">Proyecto de Investigación</div>
+                    <div class="legend-desc">Universidad del Valle + COLCIENCIAS + EPSA E.P.S</div>
+                </div>
+            </div>
+            <div class="legend-item">
+                <span class="legend-icon">📏</span>
+                <div class="legend-text">
+                    <div class="legend-title">Estándares Aplicados</div>
+                    <div class="legend-desc">IEEE 644-1994, IEC 61786, ICNIRP, IRPA</div>
+                </div>
+            </div>
+            <div class="legend-item">
+                <span class="legend-icon">🔬</span>
+                <div class="legend-text">
+                    <div class="legend-title">9 Instalaciones Evaluadas</div>
+                    <div class="legend-desc">Líneas de 115-220 kV y subestaciones de alta tensión</div>
+                </div>
+            </div>
+            <div class="legend-item">
+                <span class="legend-icon">💻</span>
+                <div class="legend-text">
+                    <div class="legend-title">Validación Computacional</div>
+                    <div class="legend-desc">Elementos finitos, simulación de carga y software especializado</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
